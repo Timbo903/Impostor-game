@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Vsiljivec</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Setup Screen */
+        .setup-screen {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .setup-screen h1 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .logo {
+            margin-bottom: 15px;
+        }
+
+        .setup-screen p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .setup-screen label {
+            display: block;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .setup-screen input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .setup-screen input:focus {
+            border-color: #764ba2;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: auto;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(118, 75, 162, 0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .player-indicator {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        .icon-container {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .icon-container:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(102, 126, 234, 0.6);
+        }
+
+        .icon-container svg {
+            width: 80px;
+            height: 80px;
+            fill: white;
+        }
+
+        .word-display {
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .word-display .word {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .word-display .word.impostor {
+            color: #ffcccb;
+        }
+
+        .btn-understand {
+            margin-top: 30px;
+            background: #27ae60;
+            padding: 12px 50px;
+            font-size: 1.1rem;
+            width: auto;
+        }
+
+        .btn-understand:hover {
+            box-shadow: 0 5px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-end {
+            display: none;
+            margin-top: 30px;
+            background: #e74c3c;
+        }
+
+        .btn-end:hover {
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .instruction {
+            color: white;
+            margin-top: 20px;
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* End Screen */
+        .end-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .end-screen h2 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .end-screen p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Setup Screen -->
+    <div class="container setup-screen" id="setupScreen">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" width="60" height="60">
+                <path fill="#764ba2" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+            </svg>
+        </div>
+        <h1>Vsiljivec</h1>
+        <label for="playerCount">Število igralcev:</label>
+        <input type="number" id="playerCount" min="3" max="20" value="4" placeholder="3-20">
+        <button class="btn" onclick="startGame()">IGRAJ</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="game-screen" id="gameScreen">
+        <div class="player-indicator" id="playerIndicator">Igralec 1</div>
+        
+        <div class="icon-container" id="iconContainer" onclick="revealWord()">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+        </div>
+        
+        <div class="word-display" id="wordDisplay">
+            <span class="word" id="wordText"></span>
+        </div>
+        
+        <button class="btn btn-understand hidden" id="btnUnderstand" onclick="confirmWord()">ŠTEKAM</button>
+        
+        <p class="instruction" id="instruction">Pritisni na ikono za ogled besede</p>
+        
+        <button class="btn btn-end" id="btnEnd" onclick="endGame()">KONEC IGRE</button>
+    </div>
+
+    <!-- End Screen -->
+    <div class="end-screen" id="endScreen">
+        <svg viewBox="0 0 24 24" width="80" height="80" style="margin-bottom: 20px;">
+            <path fill="#667eea" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        <h2>Igra končana!</h2>
+        <button class="btn" onclick="resetGame()">NOVA IGRA</button>
+    </div>
+
+    <script>
+        // Seznam besed za igro - 300 besed
+        const words = [
+            // Hrana in pijača
+            "banana", "jabolko", "hruška", "pomaranča", "limona", "jagoda", "malina", "borovnica", "lubenica", "melona",
+            "ananas", "kivi", "breskev", "sliva", "češnja", "grozdje", "figa", "datelj", "kokos", "mango",
+            "pizza", "hamburger", "sendvič", "solata", "juha", "zrezek", "piščanec", "riba", "škampi", "lignji",
+            "kruh", "žemlja", "rogljič", "torta", "palačinka", "čokolada", "bonbon", "sladoled", "puding", "keks",
+            "kava", "čaj", "sok", "mleko", "voda", "pivo", "vino", "limonada", "kakav", "smoothie",
+            
+            // Živali
+            "pes", "mačka", "konj", "krava", "ovca", "koza", "prašič", "zajec", "miš", "podgana",
+            "lev", "tiger", "slon", "žirafa", "zebra", "opica", "gorila", "medved", "volk", "lisica",
+            "orel", "sokol", "sova", "vrana", "golob", "labod", "raca", "gos", "puran", "kokoš",
+            "kača", "kuščar", "žaba", "krokodil", "želva", "delfin", "kit", "morski konj", "hobotnica", "meduza",
+            "metulj", "čebela", "osa", "муравей", "pajek", "polž", "črv", "komar", "muha", "hrošč",
+            
+            // Predmeti v hiši
+            "miza", "stol", "kavč", "postelja", "omara", "predalnik", "polica", "ogledalo", "slika", "ura",
+            "televizija", "računalnik", "telefon", "tablica", "radio", "zvočnik", "slušalke", "daljinec", "kamera", "tiskalnik",
+            "hladilnik", "štedilnik", "pečica", "mikrovalovna", "pomivalni stroj", "pralni stroj", "sušilnik", "sesalnik", "likalnik", "mešalnik",
+            "krožnik", "skleda", "kozarec", "skodelica", "vilica", "žlica", "nož", "ponev", "lonec", "zajemalka",
+            "brisača", "milo", "šampon", "zobna krtača", "zobna pasta", "britje", "glavnik", "sušilnik las", "parfum", "krema",
+            
+            // Oblačila
+            "majica", "srajca", "pulover", "jakna", "plašč", "bunda", "hlače", "kavbojke", "krilo", "obleka",
+            "nogavice", "spodnjice", "modrček", "pižama", "kopalne hlače", "kopalke", "šal", "rokavice", "kapa", "klobuk",
+            "čevlji", "superge", "škornji", "sandali", "natikači", "copati", "petke", "mokasini", "balerinke", "gležnjarji",
+            
+            // Prevoz
+            "avto", "motor", "kolo", "skuter", "avtobus", "vlak", "tramvaj", "podzemna", "taksi", "kombi",
+            "letalo", "helikopter", "raketa", "balon", "jadralec", "čoln", "ladja", "trajekt", "podmornica", "kanu",
+            
+            // Šport
+            "nogomet", "košarka", "odbojka", "tenis", "badminton", "hokej", "golf", "baseball", "ragbi", "kriket",
+            "plavanje", "tek", "kolesarstvo", "smučanje", "deskanje", "rolanje", "skateboard", "surfanje", "potapljanje", "jadranje",
+            "boks", "judo", "karate", "taekwondo", "rokoborba", "gimnastika", "atletika", "triatlon", "maraton", "sprint",
+            
+            // Narava
+            "sonce", "luna", "zvezda", "planet", "galaksija", "vesolje", "meteor", "komet", "asteroid", "črna luknja",
+            "gora", "hrib", "dolina", "kanjon", "jama", "vulkan", "otok", "polotok", "rt", "zaliv",
+            "reka", "jezero", "morje", "ocean", "slap", "potok", "močvirje", "laguna", "delta", "fjord",
+            "gozd", "džungla", "savana", "puščava", "tundra", "prerija", "stepa", "travnik", "park", "vrt",
+            "drevo", "grm", "cvet", "trava", "mah", "praproti", "kaktus", "palma", "hrast", "bor",
+            
+            // Poklici
+            "zdravnik", "medicinska sestra", "zobozdravnik", "veterinar", "farmacevt", "fizioterapevt", "psiholog", "kirurg", "optik", "reševalec",
+            "učitelj", "profesor", "vzgojitelj", "trener", "mentor", "inštruktor", "predavatelj", "ravnatelj", "dekan", "rektor",
+            "policaj", "gasilec", "vojak", "pilot", "stevardesa", "kapitan", "strojnik", "mehanik", "električar", "vodovodar",
+            
+            // Glasba in umetnost
+            "kitara", "klavir", "violina", "bobni", "flavta", "trobenta", "saksofon", "harmonika", "harfa", "bas",
+            "slika", "kip", "mozaik", "freska", "grafika", "kolaž", "skulptura", "instalacija", "performans", "murale",
+            
+            // Zgradbe
+            "hiša", "stanovanje", "stolpnica", "vila", "koča", "grad", "palača", "trdnjava", "stolp", "svetilnik",
+            "cerkev", "katedrala", "mošeja", "sinagoga", "tempel", "kapela", "samostan", "piramida", "mavzolej", "spomenik"
+        ];
+        
+        // Odstrani morebitne duplikate in prazne vrednosti
+        const uniqueWords = [...new Set(words.filter(w => w && w.trim()))];
+        const wordList = uniqueWords;
+
+        let playerCount = 0;
+        let currentPlayer = 0;
+        let impostorIndex = -1;
+        let secretWord = "";
+        let playersViewed = 0;
+
+        function startGame() {
+            const input = document.getElementById('playerCount');
+            playerCount = parseInt(input.value);
+
+            if (playerCount < 3 || playerCount > 20 || isNaN(playerCount)) {
+                alert('Vnesi število med 3 in 20!');
+                return;
+            }
+
+            // Izberi naključno besedo
+            secretWord = wordList[Math.floor(Math.random() * wordList.length)];
+            
+            // Izberi naključnega vsiljivca
+            impostorIndex = Math.floor(Math.random() * playerCount);
+            
+            currentPlayer = 0;
+            playersViewed = 0;
+
+            // Skrij setup, pokaži igro
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            
+            updatePlayerIndicator();
+            resetWordView();
+        }
+
+        function updatePlayerIndicator() {
+            document.getElementById('playerIndicator').textContent = `Igralec ${currentPlayer + 1} od ${playerCount}`;
+        }
+
+        function revealWord() {
+            const iconContainer = document.getElementById('iconContainer');
+            const wordDisplay = document.getElementById('wordDisplay');
+            const wordText = document.getElementById('wordText');
+            const btnUnderstand = document.getElementById('btnUnderstand');
+            const instruction = document.getElementById('instruction');
+
+            // Skrij ikono, pokaži besedo
+            iconContainer.style.display = 'none';
+            wordDisplay.style.display = 'block';
+            btnUnderstand.classList.remove('hidden');
+            instruction.style.display = 'none';
+
+            // Pokaži besedo ali "vsiljivec"
+            if (currentPlayer === impostorIndex) {
+                wordText.innerHTML = '<svg viewBox="0 0 24 24" width="40" height="40" style="vertical-align: middle; margin-right: 10px;"><path fill="#ffcccb" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>VSILJIVEC';
+                wordText.classList.add('impostor');
+            } else {
+                wordText.textContent = secretWord.toUpperCase();
+                wordText.classList.remove('impostor');
+            }
+        }
+
+        function confirmWord() {
+            playersViewed++;
+            currentPlayer++;
+
+            if (currentPlayer < playerCount) {
+                // Naslednji igralec
+                updatePlayerIndicator();
+                resetWordView();
+            } else {
+                // Vsi so videli - pokaži gumb konec igre
+                resetWordView();
+                document.getElementById('iconContainer').style.display = 'none';
+                document.getElementById('instruction').style.display = 'none';
+                document.getElementById('btnEnd').style.display = 'block';
+                document.getElementById('playerIndicator').textContent = 'Vsi so videli besedo';
+            }
+        }
+
+        function resetWordView() {
+            const iconContainer = document.getElementById('iconContainer');
+            const wordDisplay = document.getElementById('wordDisplay');
+            const btnUnderstand = document.getElementById('btnUnderstand');
+            const instruction = document.getElementById('instruction');
+
+            iconContainer.style.display = 'flex';
+            wordDisplay.style.display = 'none';
+            btnUnderstand.classList.add('hidden');
+            instruction.style.display = 'block';
+            instruction.textContent = 'Pritisni na ikono za ogled besede';
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'flex';
+        }
+
+        function resetGame() {
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('setupScreen').style.display = 'block';
+            document.getElementById('btnEnd').style.display = 'none';
+            
+            // Reset variables
+            playerCount = 0;
+            currentPlayer = 0;
+            impostorIndex = -1;
+            secretWord = "";
+            playersViewed = 0;
+        }
+    </script>
+</body>
+</html>
